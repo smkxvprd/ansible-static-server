@@ -1,0 +1,12 @@
+- hosts: testhosts
+  become: true
+  vars_files:
+    - group_vars/all.yml
+  roles:
+    - packages
+    - users
+    - zsh
+    - ssh
+    - nginx
+    - deploy_static
+

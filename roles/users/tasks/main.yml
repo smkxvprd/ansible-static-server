@@ -1,0 +1,33 @@
+- name: custom groups exist
+  group:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ custom_groups | default([]) }}"
+
+- name: users exist
+  user:
+    name: "{{ item.name }}"
+    shell: "{{ item.shell | default('/bin/bash') }}"
+    groups: "{{ item.groups | default([]) | join(',') }}"
+    password: "{{ item.password | default(omit) }}"
+    state: present
+    create_home: yes
+    append: yes
+  loop: "{{ users | default([]) }}"
+  when: item.state != 'absent'
+
+- name: Remove users
+  user:
+    name: "{{ item.name }}"
+    state: absent
+    remove: yes
+  loop: "{{ users | default([]) }}"
+  when: item.state == 'absent'
+
+- name: authorized keys
+  authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.public_key }}"
+    state: present
+  loop: "{{ users | default([]) }}"
+  when: item.public_key is defined and item.public_key | length > 0

@@ -1,0 +1,32 @@
+- name: Ensure zsh is installed
+  apt:
+    name: zsh
+    state: present
+    update_cache: yes
+
+- name: home directories exist for users with zsh shell
+  file:
+    path: "/home/{{ item.name }}"
+    state: directory
+    owner: "{{ item.name }}"
+    group: "{{ item.name }}"
+    mode: '0755'
+  loop: "{{ users | default([]) }}"
+  when: item.shell is search('/zsh$')
+
+- name: Download oh-my-zsh installer for zsh users
+  become_user: "{{ item.name }}"
+  get_url:
+    url: https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
+    dest: "/home/{{ item.name }}/ohmyzsh-install.sh"
+    mode: '0755'
+  loop: "{{ users | default([]) }}"
+  when: item.shell is search('/zsh$')
+
+- name: Run oh-my-zsh installer non-interactively
+  become_user: "{{ item.name }}"
+  shell: sh /home/{{ item.name }}/ohmyzsh-install.sh --unattended || true
+  args:
+    creates: "/home/{{ item.name }}/.oh-my-zsh"
+  loop: "{{ users | default([]) }}"
+  when: item.shell is search('/zsh$')

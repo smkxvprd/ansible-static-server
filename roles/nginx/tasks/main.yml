@@ -1,0 +1,61 @@
+- name: nginx installed
+  apt:
+    name: nginx
+    state: present
+    update_cache: yes
+
+- name: Create static root
+  file:
+    path: "{{ nginx_static_root }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Deploy site config
+  copy:
+    dest: /etc/nginx/sites-available/static_site
+    content: |
+      server {
+          listen {{ nginx_listen_port }} default_server;
+          server_name {{ nginx_server_name }};
+
+          access_log /var/log/nginx/static_access.log;
+          error_log /var/log/nginx/static_error.log;
+
+          gzip on;
+          gzip_types image/svg+xml image/png image/jpeg image/gif text/css application/javascript application/json;
+          gzip_min_length 1000;
+
+          location /images/ {
+              alias {{ nginx_static_root }}/;
+              autoindex on;
+              try_files $uri $uri/ =404;
+              expires 1h;
+              add_header Cache-Control "public, max-age=3600";
+          }
+
+          location = / {
+            return 302 /images/;
+          }
+      }
+  notify: reload nginx
+
+- name: Enable site
+  file:
+    src: /etc/nginx/sites-available/static_site
+    dest: /etc/nginx/sites-enabled/static_site
+    state: link
+  notify: reload nginx
+
+- name: Disable  site
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: reload nginx
+
+- name: nginx running
+  service:
+    name: nginx
+    state: started
+    enabled: yes

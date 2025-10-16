@@ -1,0 +1,27 @@
+- name: Disable root login
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?\s*PermitRootLogin\b.*'
+    line: 'PermitRootLogin no'
+    backup: yes
+
+- name: Disable empty passwords
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?\s*PermitEmptyPasswords\b.*'
+    line: 'PermitEmptyPasswords no'
+    backup: yes
+
+- name: Set LogLevel to VERBOSE
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?\s*LogLevel\b.*'
+    line: 'LogLevel VERBOSE'
+    backup: yes
+
+- name: Disable X11 forwarding
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?\s*X11Forwarding\b.*'
+    line: 'X11Forwarding no'
+    backup: yes

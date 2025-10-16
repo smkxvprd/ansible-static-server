@@ -1,0 +1,21 @@
+- name: Enable universe repository
+  shell: |
+    apt-get update
+    apt-get install -y software-properties-common
+    add-apt-repository -y universe
+  args:
+    executable: /bin/bash
+  register: add_repo
+  changed_when: false
+  ignore_errors: yes
+
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install packages
+  apt:
+    name: "{{ extra_packages }}"
+    state: present
+    install_recommends: no

@@ -1,0 +1,36 @@
+custom_groups:
+  - editors
+  - staticadmins
+
+users:
+  - name: deploy
+    shell: /usr/bin/zsh
+    state: present
+    password: ""
+    public_key: ""
+    groups:
+      - sudo
+      - staticadmins
+
+  - name: viewer
+    shell: /bin/bash
+    state: present
+    password: ""
+    public_key: ""
+    groups:
+      - editors
+
+extra_packages:
+  - ncdu
+  - git
+  - nano
+  - unzip
+  - nginx
+  - zsh
+
+nginx_static_root: /srv/static
+nginx_listen_port: 80
+nginx_server_name: _
+
+static_archive_local: files/static.zip
+static_archive_url: ""

@@ -1,0 +1,47 @@
+- name: static root exists
+  file:
+    path: "{{ nginx_static_root }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Copy local archive
+  copy:
+    src: "{{ static_archive_local }}"
+    dest: /tmp/static.zip
+  ignore_errors: true
+  register: copy_result
+
+- name: Unarchive local archive
+  unarchive:
+    src: /tmp/static.zip
+    dest: "{{ nginx_static_root }}"
+    remote_src: yes
+  when: copy_result is defined and copy_result.changed == true
+
+- name: Download archive  URL provided
+  get_url:
+    url: "{{ static_archive_url }}"
+    dest: /tmp/static.zip
+    mode: '0644'
+  when: static_archive_url | length > 0
+
+- name: Unarchive downloaded archive
+  unarchive:
+    src: /tmp/static.zip
+    dest: "{{ nginx_static_root }}"
+    remote_src: yes
+  when: static_archive_url | length > 0
+
+- name: Set ownership
+  file:
+    path: "{{ nginx_static_root }}"
+    recurse: yes
+    owner: www-data
+    group: www-data
+
+- name: Remove temporary archive
+  file:
+    path: /tmp/static.zip
+    state: absent
